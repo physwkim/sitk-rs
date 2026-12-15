@@ -977,7 +977,9 @@ mod tests {
 
     #[test]
     fn bspline_taps_fold_onto_an_axis_of_two_or_three_samples() {
-        // Taps run two samples past an edge, past both edges of a short axis.
+        // Taps run two samples past an edge: on an axis of two, past both
+        // edges, which only the period fold keeps inside; one mirror serves an
+        // axis of three, the plain symmetry case.
         for n in [2usize, 3] {
             let (buf, _) = noisy(n, 1);
             let size = vec![n];
