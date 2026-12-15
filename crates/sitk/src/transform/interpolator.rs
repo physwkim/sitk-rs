@@ -983,19 +983,19 @@ mod tests {
             let size = vec![n];
             let strides = strides(&size);
             let coeffs = bspline_coefficients(&buf, &size, &strides);
-            let at = |x: f64| {
-                bspline_value_and_gradient(&coeffs, &size, &strides, &[x])
-                    .unwrap()
-                    .0
-            };
-            // Even about both edges, as the mirror boundary makes the spline.
+            let at = |x: f64| bspline_value_and_gradient(&coeffs, &size, &strides, &[x]).unwrap();
+            // Even about both edges, as the mirror boundary makes the spline,
+            // so its derivative is odd about them.
             let last = (n - 1) as f64;
             for &t in &[0.1f64, 0.25, 0.49] {
-                assert!((at(-t) - at(t)).abs() < 1e-12, "n {n}, low fold at {t}");
-                assert!(
-                    (at(last + t) - at(last - t)).abs() < 1e-12,
-                    "n {n}, high fold at {t}"
-                );
+                for (edge, (a, b)) in [("low", (-t, t)), ("high", (last + t, last - t))] {
+                    let ((va, ga), (vb, gb)) = (at(a), at(b));
+                    assert!((va - vb).abs() < 1e-12, "n {n}, {edge} fold value at {t}");
+                    assert!(
+                        (ga[0] + gb[0]).abs() < 1e-12,
+                        "n {n}, {edge} fold slope at {t}"
+                    );
+                }
             }
             for (i, &b) in buf.iter().enumerate() {
                 let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[i as f64])
