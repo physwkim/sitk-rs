@@ -495,7 +495,7 @@ fn kernel_src(fixed: &str, moving: &str) -> String {
 /// stage), the pRatio table up (`bins²` doubles), and the histogram plus twelve moments
 /// down.
 ///
-/// See the [module docs](self) for the fan-out, the dead bin, and precisely which half
+/// See the module docs for the fan-out, the dead bin, and precisely which half
 /// of this is bit-identical to the host.
 pub struct ResidentMattes {
     res: Resident,

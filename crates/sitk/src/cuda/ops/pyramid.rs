@@ -415,7 +415,7 @@ fn shrink_geometry(geom: &Geometry, factors: &[usize]) -> Result<(Geometry, Vec<
 ///
 /// **This is not a resample.** It picks input voxel `j·f + offset`, where `offset`
 /// is the center-preserving shift *rounded*; the output origin carries the
-/// *unrounded* shift. See the [module docs](self).
+/// *unrounded* shift. See the module docs.
 ///
 /// Errors with [`CudaError::UnsupportedGeometry`] on a non-3-D image, the wrong
 /// number of factors, or a factor of zero.
@@ -667,7 +667,7 @@ fn affines(geom: &Geometry) -> Option<(Vec<f64>, Vec<f64>)> {
 ///
 /// **This is not a shrink.** Every output voxel is evaluated at its own physical
 /// point, which for a coarse grid falls *between* input voxels. See the
-/// [module docs](self).
+/// module docs.
 ///
 /// For a resample *through* a transform — a fixed-initial transform relocating the
 /// fixed image's sample points — see [`resample_linear_through`].

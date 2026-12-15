@@ -265,7 +265,7 @@ pub struct CorrelationMoments {
 ///
 /// Two launches per evaluation and two D2H folds (`512·3·8` = 12 KiB and
 /// `512·28·8` = 114 KiB); 96 bytes per point-map stage go up. The sample set, the masks and the volumes
-/// are [`Resident`] — the same ones mean squares uses, so a fixed mask, a sampled
+/// are `Resident` — the same ones mean squares uses, so a fixed mask, a sampled
 /// index list and an explicit point list mean here exactly what they mean there,
 /// including [`CudaError::MaskedExplicitPoints`].
 pub struct ResidentCorrelation {
@@ -281,7 +281,7 @@ impl ResidentCorrelation {
     /// that knows its grid index ([`FixedPoints::Grid`] or [`FixedPoints::Indices`]);
     /// with [`FixedPoints::Explicit`] it is refused by name
     /// ([`CudaError::MaskedExplicitPoints`]) — the same invariant, enforced in the
-    /// same place, because it is the same [`Resident`].
+    /// same place, because it is the same `Resident`.
     pub fn from_device_masked(
         fixed: &DeviceImage,
         fixed_points: FixedPoints<'_>,

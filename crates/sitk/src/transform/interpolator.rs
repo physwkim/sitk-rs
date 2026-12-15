@@ -977,22 +977,27 @@ mod tests {
 
     #[test]
     fn bspline_taps_fold_onto_an_axis_of_two_or_three_samples() {
-        // Taps run two samples past an edge, past both edges of a short axis.
+        // Taps run two samples past an edge: on an axis of two, past both
+        // edges, which only the period fold keeps inside; one mirror serves an
+        // axis of three, the plain symmetry case.
         for n in [2usize, 3] {
             let (buf, _) = noisy(n, 1);
             let size = vec![n];
             let strides = strides(&size);
             let coeffs = bspline_coefficients(&buf, &size, &strides);
+            let at = |x: f64| bspline_value_and_gradient(&coeffs, &size, &strides, &[x]).unwrap();
+            // Even about both edges, as the mirror boundary makes the spline,
+            // so its derivative is odd about them.
             let last = (n - 1) as f64;
-            for k in 0..=8 {
-                let x = last * k as f64 / 8.0;
-                let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[x])
-                    .unwrap()
-                    .0;
-                let mirrored = bspline_value_and_gradient(&coeffs, &size, &strides, &[last - x])
-                    .unwrap()
-                    .0;
-                assert!(v.is_finite() && mirrored.is_finite(), "n {n}, x {x}");
+            for &t in &[0.1f64, 0.25, 0.49] {
+                for (edge, (a, b)) in [("low", (-t, t)), ("high", (last + t, last - t))] {
+                    let ((va, ga), (vb, gb)) = (at(a), at(b));
+                    assert!((va - vb).abs() < 1e-12, "n {n}, {edge} fold value at {t}");
+                    assert!(
+                        (ga[0] + gb[0]).abs() < 1e-12,
+                        "n {n}, {edge} fold slope at {t}"
+                    );
+                }
             }
             for (i, &b) in buf.iter().enumerate() {
                 let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[i as f64])
@@ -1008,8 +1013,8 @@ mod tests {
 
     #[test]
     fn bspline_index_folding_mirrors_about_the_edge_samples() {
-        // `ApplyMirrorBoundaryConditions` folds `i < 0` to `−i` and
-        // `i > n − 1` to `2(n − 1) − i`, which makes the reconstructed spline
+        // `ApplyMirrorBoundaryConditions` reduces a tap modulo 2(n − 1) and
+        // mirrors what lies past n − 1, which makes the reconstructed spline
         // exactly even about index 0 and about index n − 1. Asserting that
         // symmetry pins the fold without hard-coding a tap table: an
         // off-by-one in either fold breaks it immediately.

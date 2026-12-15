@@ -78,7 +78,7 @@ extern "C" __global__ void narrow_f64_f32(
 /// `sigma` in **physical units** (the same contract as
 /// `crate::filters::smooth_gaussian`), reading and writing device memory only.
 ///
-/// Bit-identical to the CPU filter — see the [module docs](self) for why that is a
+/// Bit-identical to the CPU filter — see the module docs for why that is a
 /// claim about the arithmetic rather than a hope.
 ///
 /// Fails with [`CudaError::DegenerateInput`] if `sigma` has the wrong length or any

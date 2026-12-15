@@ -180,7 +180,7 @@ pub enum DeviceRegistrationError {
     Metric(#[from] DeviceMetricError),
 
     /// The optimizer driver's own validation (scales length, optimizer weights,
-    /// transform dimension) — the same errors [`ImageRegistrationMethod::execute`]
+    /// transform dimension) — the same errors [`ImageRegistrationMethod::execute`](crate::registration::ImageRegistrationMethod::execute)
     /// raises, since it is the same driver.
     #[error(transparent)]
     Registration(#[from] crate::registration::RegistrationError),
@@ -454,7 +454,7 @@ fn with_device_layout<T>(
 /// over the mean-subtracted samples.
 ///
 /// The same sample set, masks and sampling as [`DeviceMeanSquaresMetric`] (it is the
-/// same [`Layout`] and the same `Resident` underneath), and the same refusals. What
+/// same `Layout` and the same `Resident` underneath), and the same refusals. What
 /// differs is the reduction: **two** device passes, because the sample means must be
 /// known before any mean-subtracted term can be formed. The one-pass form that would
 /// avoid the second launch is refused — see

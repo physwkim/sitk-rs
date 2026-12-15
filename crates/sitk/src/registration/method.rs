@@ -2588,20 +2588,20 @@ impl ImageRegistrationMethod {
     /// - a transform with a **bitwise point map** *and* a Jacobian that is affine in
     ///   the point: translation, rigid, Euler, versor, similarity, affine, and any
     ///   composite of those. The device replays the transform's own stages
-    ///   ([`TransformBase::point_map_stages`](crate::transform::TransformBase::point_map_stages)),
+    ///   ([`TransformBase::point_map_stages`]),
     ///   in the transform's own order, so the continuous index it computes is the
     ///   host's bit for bit. A B-spline or displacement field has neither property; a
     ///   `ScaleTransform` / `ScaleLogarithmicTransform` has the affine Jacobian but no
     ///   bitwise point map (it evaluates the centred `(p − c)·s + c`, which is not
     ///   `mat_vec(M, p) + b` on the bits) and is refused by name as
-    ///   [`NoBitwisePointMap`](DeviceMetricError::NoBitwisePointMap);
+    ///   [`NoBitwisePointMap`](crate::registration::device::DeviceMetricError::NoBitwisePointMap);
     /// - **linear** interpolation and the default sampling *strategy*
-    ///   ([`SamplingStrategy::None`](crate::registration::metric::SamplingStrategy::None), every
+    ///   ([`SamplingStrategy::None`], every
     ///   voxel of the fixed grid). A configured sampling *percentage* is accepted:
     ///   the `None` strategy ignores it on the host too, so refusing it would have
     ///   cost the caller this path for a value that changes nothing;
     /// - a **multi-resolution pyramid**: each level is built on the device by the
-    ///   same ops in the same order [`prepare_level`](Self::prepare_level) uses —
+    ///   same ops in the same order `prepare_level` uses —
     ///   `recursive_gaussian`, the shrunk grid, `resample_linear` onto it — and each
     ///   is bit-identical to the CPU filter it transcribes (`pyramid_parity.rs`);
     /// - a **fixed mask** and a **moving mask**. The fixed mask is nearest-neighbour
@@ -2622,7 +2622,7 @@ impl ImageRegistrationMethod {
     /// - a **fixed-initial transform**, of any class with a bitwise point map — including
     ///   a multi-member `CompositeTransform`. The fixed image *and its in-buffer
     ///   predicate* are resampled **through** it on the device
-    ///   ([`fixed_initial_stages`](Self::fixed_initial_stages) +
+    ///   (`fixed_initial_stages` +
     ///   `crate::cuda::resample_*_through`), replaying the transform's stages in the
     ///   transform's own order, and the result is pinned bit-identical to
     ///   `ResampleImageFilter` on a grid where every continuous index is a half-voxel tie
@@ -2644,7 +2644,7 @@ impl ImageRegistrationMethod {
     /// reproduces is `execute` run on the **`Float32` casts** of the two volumes —
     /// which is exactly what [`upload`](crate::cuda::DeviceImage::upload) put on the
     /// device. For an integer input that is now the same thing as `execute` on the
-    /// original volumes: [`prepare_level`](Self::prepare_level) promotes a
+    /// original volumes: `prepare_level` promotes a
     /// non-floating input to `Float32` before smoothing, so the host pyramid no
     /// longer re-quantizes a `UInt16` CT at every level while this one does not
     /// (ledger §5.12; the gap was a worst-parameter 5.5e-4 and a 1.4% coarse-level
@@ -2652,7 +2652,7 @@ impl ImageRegistrationMethod {
     /// differs: the host keeps `f64` levels and the device holds `f32`.
     ///
     /// If a device failure occurs *during* the run, the run is discarded and the
-    /// error returned — see [`DeviceActive`].
+    /// error returned — see `DeviceActive`.
     ///
     /// # This does not always land where [`execute`](Self::execute) lands
     ///
