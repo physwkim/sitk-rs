@@ -303,11 +303,12 @@ pub fn bspline_value_and_gradient(
             if n == 1 {
                 i = 0;
             } else {
-                if i < 0 {
-                    i = -i;
-                }
+                // ITK folds by the period 2(n − 1) before it mirrors: one
+                // mirror leaves a tap outside an axis of two samples.
+                let period = 2 * (n - 1);
+                i = i.rem_euclid(period);
                 if i > n - 1 {
-                    i = 2 * (n - 1) - i;
+                    i = period - i;
                 }
             }
             *ik = i as usize;
@@ -971,6 +972,37 @@ mod tests {
         for &x in &[0.5f64, (n - 1) as f64 - 0.5] {
             let err = (at(x) - exact(x)).abs();
             assert!(err > 0.4, "boundary {x}: unexpectedly exact (err {err})");
+        }
+    }
+
+    #[test]
+    fn bspline_taps_fold_onto_an_axis_of_two_or_three_samples() {
+        // Taps run two samples past an edge, past both edges of a short axis.
+        for n in [2usize, 3] {
+            let (buf, _) = noisy(n, 1);
+            let size = vec![n];
+            let strides = strides(&size);
+            let coeffs = bspline_coefficients(&buf, &size, &strides);
+            let last = (n - 1) as f64;
+            for k in 0..=8 {
+                let x = last * k as f64 / 8.0;
+                let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[x])
+                    .unwrap()
+                    .0;
+                let mirrored = bspline_value_and_gradient(&coeffs, &size, &strides, &[last - x])
+                    .unwrap()
+                    .0;
+                assert!(v.is_finite() && mirrored.is_finite(), "n {n}, x {x}");
+            }
+            for (i, &b) in buf.iter().enumerate() {
+                let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[i as f64])
+                    .unwrap()
+                    .0;
+                assert!(
+                    (v - b).abs() < 1e-9,
+                    "n {n}: sample {i} {b} read back as {v}"
+                );
+            }
         }
     }
 
