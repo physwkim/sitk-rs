@@ -983,16 +983,19 @@ mod tests {
             let size = vec![n];
             let strides = strides(&size);
             let coeffs = bspline_coefficients(&buf, &size, &strides);
+            let at = |x: f64| {
+                bspline_value_and_gradient(&coeffs, &size, &strides, &[x])
+                    .unwrap()
+                    .0
+            };
+            // Even about both edges, as the mirror boundary makes the spline.
             let last = (n - 1) as f64;
-            for k in 0..=8 {
-                let x = last * k as f64 / 8.0;
-                let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[x])
-                    .unwrap()
-                    .0;
-                let mirrored = bspline_value_and_gradient(&coeffs, &size, &strides, &[last - x])
-                    .unwrap()
-                    .0;
-                assert!(v.is_finite() && mirrored.is_finite(), "n {n}, x {x}");
+            for &t in &[0.1f64, 0.25, 0.49] {
+                assert!((at(-t) - at(t)).abs() < 1e-12, "n {n}, low fold at {t}");
+                assert!(
+                    (at(last + t) - at(last - t)).abs() < 1e-12,
+                    "n {n}, high fold at {t}"
+                );
             }
             for (i, &b) in buf.iter().enumerate() {
                 let v = bspline_value_and_gradient(&coeffs, &size, &strides, &[i as f64])
