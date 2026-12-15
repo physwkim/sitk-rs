@@ -1533,8 +1533,8 @@ fn parse_known_field(
             let dim = need_dim(nrrd)?;
             let space_dim = need_space_dim(nrrd)?;
             let mut h = info;
-            for i in 0..dim {
-                nrrd.axis[i].space_direction = space_vector_parse(&mut h, space_dim)?;
+            for axis in nrrd.axis.iter_mut().take(dim) {
+                axis.space_direction = space_vector_parse(&mut h, space_dim)?;
             }
             if !h.trim_matches(FIELD_SEP).is_empty() {
                 return Err(bad("more than the expected space directions"));
@@ -1586,12 +1586,12 @@ fn parse_known_field(
         F_LABELS | F_UNITS => {
             let dim = need_dim(nrrd)?;
             let mut h = info;
-            for i in 0..dim {
+            for axis in nrrd.axis.iter_mut().take(dim) {
                 let s = get_quoted_string(&mut h)?;
                 if id == F_LABELS {
-                    nrrd.axis[i].label = s;
+                    axis.label = s;
                 } else {
-                    nrrd.axis[i].units = s;
+                    axis.units = s;
                 }
             }
             if !h.trim_matches(FIELD_SEP).is_empty() {
@@ -1647,8 +1647,8 @@ fn parse_known_field(
         F_MEASUREMENT_FRAME => {
             let space_dim = need_space_dim(nrrd)?;
             let mut h = info;
-            for column in 0..space_dim {
-                nrrd.measurement_frame[column] = space_vector_parse(&mut h, space_dim)?;
+            for column in nrrd.measurement_frame.iter_mut().take(space_dim) {
+                *column = space_vector_parse(&mut h, space_dim)?;
             }
             check_space_info(nrrd)?;
         }
@@ -2609,13 +2609,17 @@ fn build_image(buffer: PixelBuffer, info: &Information) -> Result<Image> {
     let mut image = match &buffer {
         PixelBuffer::Float32(v) => Image::from_vec_complex(
             size,
-            v.chunks_exact(2)
+            v.as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| Complex::new(c[0], c[1]))
                 .collect(),
         ),
         PixelBuffer::Float64(v) => Image::from_vec_complex(
             size,
-            v.chunks_exact(2)
+            v.as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| Complex::new(c[0], c[1]))
                 .collect(),
         ),
@@ -3017,9 +3021,13 @@ pub fn write(image: &Image, path: &Path, options: &WriteOptions) -> Result<()> {
         nrrd.axis[nrrd_axis].kind = KIND_DOMAIN;
         origin.push(image.origin()[itk_axis]);
         let spacing = image.spacing()[itk_axis];
-        for row in 0..space_dim {
-            nrrd.axis[nrrd_axis].space_direction[row] =
-                spacing * image.direction()[row * dimension + itk_axis];
+        for (row, v) in nrrd.axis[nrrd_axis]
+            .space_direction
+            .iter_mut()
+            .enumerate()
+            .take(space_dim)
+        {
+            *v = spacing * image.direction()[row * dimension + itk_axis];
         }
     }
     nrrd.space_origin[..space_dim].copy_from_slice(&origin);

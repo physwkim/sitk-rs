@@ -517,8 +517,8 @@ fn formk(
     head: usize,
 ) -> i32 {
     let m2 = 2 * m;
-    let upcl;
-    if updatd {
+
+    let upcl = if updatd {
         if iupdat > m {
             // Shift the old part of WN1.
             for jy in 1..=(m - 1) {
@@ -579,10 +579,10 @@ fn formk(
             ipntr = ipntr % m + 1;
             wn1[(is - 1) + jy_col * m2] = temp3;
         }
-        upcl = col - 1;
+        col - 1
     } else {
-        upcl = col;
-    }
+        col
+    };
 
     // Modify the old parts in blocks (1,1) and (2,2) for the changed free set.
     let mut ipntr = head;
@@ -2152,12 +2152,8 @@ mod tests {
             }
             (v, g)
         });
-        for i in 0..n {
-            assert!(
-                (r.parameters[i] - i as f64).abs() < 1e-5,
-                "param {i} = {}",
-                r.parameters[i]
-            );
+        for (i, p) in r.parameters.iter().enumerate().take(n) {
+            assert!((p - i as f64).abs() < 1e-5, "param {i} = {p}");
         }
         assert!(r.value < 1e-8, "value {}", r.value);
     }

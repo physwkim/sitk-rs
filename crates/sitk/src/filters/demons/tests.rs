@@ -21,7 +21,9 @@ fn x_components(result: &DemonsResult) -> Vec<f64> {
         .displacement_field
         .component_slice::<f64>()
         .unwrap()
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|v| v[0])
         .collect()
 }
@@ -31,7 +33,9 @@ fn y_components(result: &DemonsResult) -> Vec<f64> {
         .displacement_field
         .component_slice::<f64>()
         .unwrap()
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|v| v[1])
         .collect()
 }

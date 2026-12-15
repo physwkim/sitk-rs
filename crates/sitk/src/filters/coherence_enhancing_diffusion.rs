@@ -917,8 +917,8 @@ mod tests {
             l0 * sn * sn + l1 * c * c,
         );
         let s = stencil_2d(&d);
-        for k in 0..3 {
-            assert!(s.coeffs[k] >= -1e-15, "coeff {k} = {}", s.coeffs[k]);
+        for (k, c) in s.coeffs.iter().enumerate().take(3) {
+            assert!(*c >= -1e-15, "coeff {k} = {c}");
         }
         assert_mat_close(&reconstruct(&s, 3, 2), &d, 2, 1e-12);
     }
@@ -969,8 +969,8 @@ mod tests {
             }
         }
         let s = stencil_3d(&d);
-        for k in 0..6 {
-            assert!(s.coeffs[k] >= -1e-14, "coeff {k} = {}", s.coeffs[k]);
+        for (k, c) in s.coeffs.iter().enumerate().take(6) {
+            assert!(*c >= -1e-14, "coeff {k} = {c}");
         }
         assert_mat_close(&reconstruct(&s, 6, 3), &d, 3, 1e-12);
     }
@@ -987,8 +987,8 @@ mod tests {
             l0 * sn * sn + l1 * c * c,
         );
         let s = stencil_2d(&d);
-        for k in 0..3 {
-            assert!(s.coeffs[k] >= 0.0, "coeff {k} = {}", s.coeffs[k]);
+        for (k, c) in s.coeffs.iter().enumerate().take(3) {
+            assert!(*c >= 0.0, "coeff {k} = {c}");
         }
         assert_mat_close(&reconstruct(&s, 3, 2), &d, 2, 1e-12);
     }

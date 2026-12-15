@@ -1110,12 +1110,8 @@ mod tests {
             }
             (v, g)
         });
-        for i in 0..n {
-            assert!(
-                (r.parameters[i] - i as f64).abs() < 1e-5,
-                "param {i} = {}",
-                r.parameters[i]
-            );
+        for (i, p) in r.parameters.iter().enumerate().take(n) {
+            assert!((p - i as f64).abs() < 1e-5, "param {i} = {p}");
         }
         assert!(r.value < 1e-8, "value {}", r.value);
     }

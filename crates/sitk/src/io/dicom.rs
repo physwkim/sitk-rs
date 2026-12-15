@@ -1959,7 +1959,7 @@ fn invert_monochrome(raw: &[u8], pf: PixelFormat) -> Vec<u8> {
         }
         16 => {
             if pf.pixel_representation == 1 {
-                for chunk in out.chunks_exact_mut(2) {
+                for chunk in out.as_chunks_mut::<2>().0 {
                     let c = u16::from_le_bytes([chunk[0], chunk[1]]);
                     chunk.copy_from_slice(&0xffffu16.wrapping_sub(c).to_le_bytes());
                 }
@@ -1971,7 +1971,7 @@ fn invert_monochrome(raw: &[u8], pf: PixelFormat) -> Vec<u8> {
                 } else {
                     (1u16 << pf.bits_stored) - 1
                 };
-                for chunk in out.chunks_exact_mut(2) {
+                for chunk in out.as_chunks_mut::<2>().0 {
                     let mut c = u16::from_le_bytes([chunk[0], chunk[1]]);
                     if c > mask {
                         c = mask;
@@ -2144,7 +2144,7 @@ impl LookupTable {
                     "16-bit palette index buffer has an odd byte length".into(),
                 ));
             }
-            for pair in index.chunks_exact(2) {
+            for pair in index.as_chunks::<2>().0 {
                 let idx = u16::from_le_bytes([pair[0], pair[1]]) as usize;
                 let base = 2 * 3 * idx;
                 out.extend_from_slice(&self.rgb[base..base + 6]);
@@ -2168,7 +2168,7 @@ fn ycbcr_to_rgb(bytes: &mut [u8]) -> Result<()> {
     let round = |x: f64| (x + 0.5) as i32;
     let clamp = |v: i32| -> u8 { v.clamp(0, 255) as u8 };
     const HALF: f64 = 128.0;
-    for px in bytes.chunks_exact_mut(3) {
+    for px in bytes.as_chunks_mut::<3>().0 {
         let y = f64::from(px[0]);
         let cb = f64::from(px[1]);
         let cr = f64::from(px[2]);
@@ -2263,37 +2263,49 @@ fn bytes_to_pixel_buffer(bytes: Vec<u8>, component: PixelId) -> PixelBuffer {
         PixelId::Int8 => PixelBuffer::Int8(bytes.iter().map(|&b| b as i8).collect()),
         PixelId::UInt16 => PixelBuffer::UInt16(
             bytes
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| u16::from_le_bytes([c[0], c[1]]))
                 .collect(),
         ),
         PixelId::Int16 => PixelBuffer::Int16(
             bytes
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| i16::from_le_bytes([c[0], c[1]]))
                 .collect(),
         ),
         PixelId::UInt32 => PixelBuffer::UInt32(
             bytes
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|c| u32::from_le_bytes([c[0], c[1], c[2], c[3]]))
                 .collect(),
         ),
         PixelId::Int32 => PixelBuffer::Int32(
             bytes
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|c| i32::from_le_bytes([c[0], c[1], c[2], c[3]]))
                 .collect(),
         ),
         PixelId::Float32 => PixelBuffer::Float32(
             bytes
-                .chunks_exact(4)
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
                 .collect(),
         ),
         PixelId::Float64 => PixelBuffer::Float64(
             bytes
-                .chunks_exact(8)
+                .as_chunks::<8>()
+                .0
+                .iter()
                 .map(|c| f64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]))
                 .collect(),
         ),
