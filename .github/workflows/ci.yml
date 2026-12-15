@@ -70,3 +70,6 @@ jobs:
 
       - name: Build every target on the declared MSRV
         run: cargo check --workspace --all-targets
+
+      - name: Build the cuda feature on the declared MSRV
+        run: cargo check -p sitk --all-targets --features cuda
