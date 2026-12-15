@@ -517,8 +517,8 @@ fn formk(
     head: usize,
 ) -> i32 {
     let m2 = 2 * m;
-    let upcl;
-    if updatd {
+
+    let upcl = if updatd {
         if iupdat > m {
             // Shift the old part of WN1.
             for jy in 1..=(m - 1) {
@@ -579,10 +579,10 @@ fn formk(
             ipntr = ipntr % m + 1;
             wn1[(is - 1) + jy_col * m2] = temp3;
         }
-        upcl = col - 1;
+        col - 1
     } else {
-        upcl = col;
-    }
+        col
+    };
 
     // Modify the old parts in blocks (1,1) and (2,2) for the changed free set.
     let mut ipntr = head;

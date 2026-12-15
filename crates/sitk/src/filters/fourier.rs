@@ -98,7 +98,9 @@ fn embed_real<T: Real>(img: &Image) -> Result<Vec<Complex>> {
 fn embed_complex<T: Real>(img: &Image) -> Result<Vec<Complex>> {
     Ok(img
         .complex_components::<T>()?
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|c| Complex::new(c[0].as_f64(), c[1].as_f64()))
         .collect())
 }
@@ -423,7 +425,9 @@ mod tests {
     fn complex_values(img: &Image) -> Vec<(f64, f64)> {
         img.complex_components::<f64>()
             .unwrap()
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|c| (c[0], c[1]))
             .collect()
     }

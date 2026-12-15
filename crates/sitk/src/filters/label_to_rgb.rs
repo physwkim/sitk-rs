@@ -127,7 +127,9 @@ pub(crate) fn build_color_table(colormap: &[u8]) -> Vec<[u8; 3]> {
         return DEFAULT_LABEL_COLORS.to_vec();
     }
     colormap
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|c| [c[0], c[1], c[2]])
         .collect()
 }

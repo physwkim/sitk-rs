@@ -459,7 +459,7 @@ pub fn read_information(path: &Path) -> Result<ImageInformation> {
 /// for both a plain-CMYK and a YCCK source.
 fn cmyk_to_rgb(cmyk: &[u8]) -> Vec<u8> {
     let mut rgb = Vec::with_capacity(cmyk.len() / 4 * 3);
-    for px in cmyk.chunks_exact(4) {
+    for px in cmyk.as_chunks::<4>().0 {
         let inv_k = 255.0 - f32::from(px[3]);
         let inv_c = 255.0 - f32::from(px[0]);
         let inv_m = 255.0 - f32::from(px[1]);
@@ -1116,8 +1116,8 @@ mod tests {
             PixelBuffer::UInt8(v) => v.as_slice(),
             other => panic!("expected UInt8, got {other:?}"),
         };
-        for px in pixels.chunks_exact(3) {
-            assert_eq!(px, [245, 55, 205]);
+        for px in pixels.as_chunks::<3>().0 {
+            assert_eq!(*px, [245, 55, 205]);
         }
     }
 
@@ -1163,8 +1163,8 @@ mod tests {
             other => panic!("expected UInt8, got {other:?}"),
         };
         assert_eq!(cmyk_pixels, ycck_pixels);
-        for px in cmyk_pixels.chunks_exact(3) {
-            assert_eq!(px, [245, 55, 205]);
+        for px in cmyk_pixels.as_chunks::<3>().0 {
+            assert_eq!(*px, [245, 55, 205]);
         }
     }
 
@@ -1323,8 +1323,8 @@ mod tests {
             PixelBuffer::UInt8(v) => v.as_slice(),
             other => panic!("expected UInt8, got {other:?}"),
         };
-        for chunk in preserved_px.chunks_exact(4) {
-            assert_eq!(chunk, [10, 200, 50, 0]);
+        for chunk in preserved_px.as_chunks::<4>().0 {
+            assert_eq!(*chunk, [10, 200, 50, 0]);
         }
 
         // `read` still flattens to RGB — upstream's only reachable path.
@@ -1333,8 +1333,8 @@ mod tests {
             PixelBuffer::UInt8(v) => v.as_slice(),
             other => panic!("expected UInt8, got {other:?}"),
         };
-        for chunk in converted_px.chunks_exact(3) {
-            assert_eq!(chunk, [245, 55, 205]);
+        for chunk in converted_px.as_chunks::<3>().0 {
+            assert_eq!(*chunk, [245, 55, 205]);
         }
     }
 }

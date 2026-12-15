@@ -141,7 +141,9 @@ enum Part {
 fn project<T: ComplexMath>(img: &Image, part: Part) -> Result<Image> {
     let all = img.complex_components::<T>()?;
     let out: Vec<T> = all
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|c| match part {
             Part::Real => c[0],
             Part::Imaginary => c[1],

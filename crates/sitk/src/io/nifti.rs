@@ -2330,14 +2330,14 @@ fn convert_ras_xyztc(buf: &mut [u8], component: PixelId, size: usize) {
     let n = size / 3 * 2;
     match component {
         PixelId::Float32 => {
-            for chunk in buf.chunks_exact_mut(4).take(n) {
-                let v = -f32::from_le_bytes(chunk.try_into().expect("4 bytes"));
+            for chunk in buf.as_chunks_mut::<4>().0.iter_mut().take(n) {
+                let v = -f32::from_le_bytes(*chunk);
                 chunk.copy_from_slice(&v.to_le_bytes());
             }
         }
         PixelId::Float64 => {
-            for chunk in buf.chunks_exact_mut(8).take(n) {
-                let v = -f64::from_le_bytes(chunk.try_into().expect("8 bytes"));
+            for chunk in buf.as_chunks_mut::<8>().0.iter_mut().take(n) {
+                let v = -f64::from_le_bytes(*chunk);
                 chunk.copy_from_slice(&v.to_le_bytes());
             }
         }
@@ -2679,13 +2679,17 @@ fn assemble(
             let mut image = match buffer {
                 PixelBuffer::Float32(v) => Image::from_vec_complex(
                     &size,
-                    v.chunks_exact(2)
+                    v.as_chunks::<2>()
+                        .0
+                        .iter()
                         .map(|c| Complex::new(c[0], c[1]))
                         .collect(),
                 )?,
                 PixelBuffer::Float64(v) => Image::from_vec_complex(
                     &size,
-                    v.chunks_exact(2)
+                    v.as_chunks::<2>()
+                        .0
+                        .iter()
                         .map(|c| Complex::new(c[0], c[1]))
                         .collect(),
                 )?,

@@ -1465,8 +1465,10 @@ mod tests {
         assert_eq!(i16::from_le_bytes(bytes[68..70].try_into().unwrap()), 1007);
         // On disk, component 0 of every voxel comes first.
         let on_disk: Vec<f32> = bytes[352..]
-            .chunks_exact(4)
-            .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|c| f32::from_le_bytes(*c))
             .collect();
         let d = &data;
         let expect: Vec<f32> = (0..3)
@@ -1503,8 +1505,10 @@ mod tests {
         assert_eq!(i16::from_le_bytes(bytes[68..70].try_into().unwrap()), 1006);
 
         let on_disk: Vec<f32> = bytes[352..]
-            .chunks_exact(4)
-            .map(|c| f32::from_le_bytes(c.try_into().unwrap()))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|c| f32::from_le_bytes(*c))
             .collect();
         // Planes 0 and 1 (24 of the 36 components) are negated; plane 2 is not.
         let d = &data;
@@ -1760,7 +1764,7 @@ mod tests {
             for (off, width) in fields {
                 b[off..off + width].reverse();
             }
-            for chunk in b[352..].chunks_exact_mut(4) {
+            for chunk in b[352..].as_chunks_mut::<4>().0 {
                 chunk.reverse();
             }
         });

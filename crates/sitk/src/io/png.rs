@@ -255,7 +255,9 @@ fn pack_pixels(component: PixelId, raw: Vec<u8>) -> PixelBuffer {
     match component {
         PixelId::UInt8 => PixelBuffer::UInt8(raw),
         PixelId::UInt16 => PixelBuffer::UInt16(
-            raw.chunks_exact(2)
+            raw.as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| u16::from_be_bytes([c[0], c[1]]))
                 .collect(),
         ),

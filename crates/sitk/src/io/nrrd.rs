@@ -2609,13 +2609,17 @@ fn build_image(buffer: PixelBuffer, info: &Information) -> Result<Image> {
     let mut image = match &buffer {
         PixelBuffer::Float32(v) => Image::from_vec_complex(
             size,
-            v.chunks_exact(2)
+            v.as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| Complex::new(c[0], c[1]))
                 .collect(),
         ),
         PixelBuffer::Float64(v) => Image::from_vec_complex(
             size,
-            v.chunks_exact(2)
+            v.as_chunks::<2>()
+                .0
+                .iter()
                 .map(|c| Complex::new(c[0], c[1]))
                 .collect(),
         ),
