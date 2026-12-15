@@ -9,14 +9,15 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # What this job does NOT cover, stated where it cannot be missed: the `cuda`
-  # feature. GitHub-hosted runners have no GPU, so the device path — the kernels,
-  # the device-resident registration, and the bit-identity pins that compare it
-  # against the host — is neither built nor run here. Those tests exist and are
-  # run on a machine with a GPU. A green check on this workflow means the CPU
-  # path is green, and nothing more.
+  # What this job does NOT cover, stated where it cannot be missed: running the
+  # `cuda` feature. GitHub-hosted runners have no GPU, so the device path — the
+  # kernels, the device-resident registration, and the bit-identity pins that
+  # compare it against the host — is linted and documented here but never run.
+  # Those tests exist and are run on a machine with a GPU. A green check on this
+  # workflow means the CPU path is green and the cuda code is clean, and nothing
+  # more.
   cpu:
-    name: CPU gates (does not cover the cuda feature — no GPU on the runner)
+    name: CPU gates (the cuda feature is linted, not run — no GPU on the runner)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +36,10 @@ jobs:
       - name: Clippy (warnings are errors, all targets)
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      # cudarc loads CUDA at run time: the cuda feature builds here.
+      - name: Clippy of the cuda feature (warnings are errors, all targets)
+        run: cargo clippy -p sitk --all-targets --features cuda -- -D warnings
+
       - name: Tests
         run: cargo nextest run --workspace
 
@@ -44,7 +49,6 @@ jobs:
       - name: Docs (rustdoc warnings are errors)
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 
-      # cudarc loads CUDA at run time: the cuda feature's docs build here.
       - name: Docs of the cuda feature (rustdoc warnings are errors)
         run: RUSTDOCFLAGS="-D warnings" cargo doc -p sitk --no-deps --features cuda
 

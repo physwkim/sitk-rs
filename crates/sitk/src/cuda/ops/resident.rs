@@ -702,7 +702,7 @@ impl Resident {
             });
         }
         let mut flat = [0.0f64; MAX_STAGES * 12];
-        for (st, chunk) in stages.iter().zip(flat.chunks_exact_mut(12)) {
+        for (st, chunk) in stages.iter().zip(flat.as_chunks_mut::<12>().0) {
             chunk[..9].copy_from_slice(&st.matrix);
             chunk[9..].copy_from_slice(&st.offset);
         }
