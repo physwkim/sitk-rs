@@ -41,10 +41,6 @@ jobs:
       - name: Doctests
         run: cargo test --doc --workspace
 
-      # The doc build reached zero warnings in PR #7 (365 intra-doc-link
-      # warnings resolved); this step is what keeps it there — without it a
-      # broken [`link`] in a doc comment ships silently and the family
-      # regrows one PR at a time.
       - name: Docs (rustdoc warnings are errors)
         run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 
