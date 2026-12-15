@@ -444,11 +444,11 @@ pub(super) fn fit(input: &FitInput<'_>) -> Result<Lattice> {
     if order == 0 {
         return Err(FilterError::InvalidSplineOrder);
     }
-    for d in 0..dim {
-        if input.number_of_control_points[d] < order + 1 {
+    for (d, &n) in input.number_of_control_points.iter().enumerate().take(dim) {
+        if n < order + 1 {
             return Err(FilterError::InvalidControlPointCount {
                 axis: d,
-                control_points: input.number_of_control_points[d],
+                control_points: n,
                 spline_order: order,
             });
         }
@@ -604,11 +604,11 @@ pub(super) fn reconstruct(
     if spline_order == 0 {
         return Err(FilterError::InvalidSplineOrder);
     }
-    for d in 0..dim {
-        if lattice.size[d] < spline_order + 1 {
+    for (d, &n) in lattice.size.iter().enumerate().take(dim) {
+        if n < spline_order + 1 {
             return Err(FilterError::InvalidControlPointCount {
                 axis: d,
-                control_points: lattice.size[d],
+                control_points: n,
                 spline_order,
             });
         }
@@ -914,8 +914,8 @@ mod tests {
                 let coarse = reconstruct(&lattice, order, &size, &spacing).unwrap();
 
                 let refined = refine(&lattice, order, &vec![2; dim]);
-                for d in 0..dim {
-                    assert_eq!(refined.size[d], 2 * n - order);
+                for &got in refined.size.iter().take(dim) {
+                    assert_eq!(got, 2 * n - order);
                 }
                 let fine = reconstruct(&refined, order, &size, &spacing).unwrap();
                 for (a, b) in coarse.iter().zip(&fine) {

@@ -1100,19 +1100,19 @@ fn convert_nhdr2nim(nhdr: &RawHeader, swap: bool, hdr_path: &Path) -> Result<Nif
     let is_nifti = nifti_version(&nhdr.magic) != 0;
     let dim0 = nhdr.dim[0] as usize;
 
-    for ii in 2..=dim0.min(7) {
-        if nhdr.dim[ii] <= 0 {
-            nhdr.dim[ii] = 1;
+    for d in nhdr.dim.iter_mut().take(dim0.min(7) + 1).skip(2) {
+        if *d <= 0 {
+            *d = 1;
         }
     }
-    for ii in (dim0 + 1)..=7 {
-        if nhdr.dim[ii] != 1 && nhdr.dim[ii] != 0 {
-            nhdr.dim[ii] = 1;
+    for d in nhdr.dim.iter_mut().take(8).skip(dim0 + 1) {
+        if *d != 1 && *d != 0 {
+            *d = 1;
         }
     }
-    for ii in 1..=dim0.min(7) {
-        if nhdr.pixdim[ii] == 0.0 || !nhdr.pixdim[ii].is_finite() {
-            nhdr.pixdim[ii] = 1.0;
+    for p in nhdr.pixdim.iter_mut().take(dim0.min(7) + 1).skip(1) {
+        if *p == 0.0 || !p.is_finite() {
+            *p = 1.0;
         }
     }
 
@@ -1128,9 +1128,9 @@ fn convert_nhdr2nim(nhdr: &RawHeader, swap: bool, hdr_path: &Path) -> Result<Nif
     };
 
     let mut nvox: u64 = 1;
-    for ii in 1..=dim0.min(7) {
+    for &d in nhdr.dim.iter().take(dim0.min(7) + 1).skip(1) {
         nvox = nvox
-            .checked_mul(nhdr.dim[ii] as u64)
+            .checked_mul(d as u64)
             .ok_or_else(|| IoError::MalformedNiftiHeader("voxel count overflows".into()))?;
     }
 
@@ -1957,8 +1957,8 @@ fn build_metadata(nim: &NiftiImage, sform_corrected: bool) -> BTreeMap<String, S
         | ((nim.phase_dim as i32 & 0x03) << 2)
         | ((nim.slice_dim as i32 & 0x03) << 4);
     put("dim_info", dim_info.to_string());
-    for idx in 0..8 {
-        put(&format!("dim[{idx}]"), nim.dim[idx].to_string());
+    for (idx, d) in nim.dim.iter().enumerate().take(8) {
+        put(&format!("dim[{idx}]"), d.to_string());
     }
     put("intent_p1", num_to_string(nim.intent_p1));
     put("intent_p2", num_to_string(nim.intent_p2));
@@ -1967,8 +1967,8 @@ fn build_metadata(nim: &NiftiImage, sform_corrected: bool) -> BTreeMap<String, S
     put("datatype", nim.datatype.to_string());
     put("bitpix", (8 * nim.nbyper).to_string());
     put("slice_start", nim.slice_start.to_string());
-    for idx in 0..8 {
-        put(&format!("pixdim[{idx}]"), num_to_string(nim.pixdim[idx]));
+    for (idx, &p) in nim.pixdim.iter().enumerate().take(8) {
+        put(&format!("pixdim[{idx}]"), num_to_string(p));
     }
     put("vox_offset", nim.iname_offset.to_string());
     put("scl_slope", num_to_string(nim.scl_slope));
