@@ -1011,8 +1011,8 @@ mod tests {
 
     #[test]
     fn bspline_index_folding_mirrors_about_the_edge_samples() {
-        // `ApplyMirrorBoundaryConditions` folds `i < 0` to `−i` and
-        // `i > n − 1` to `2(n − 1) − i`, which makes the reconstructed spline
+        // `ApplyMirrorBoundaryConditions` reduces a tap modulo 2(n − 1) and
+        // mirrors what lies past n − 1, which makes the reconstructed spline
         // exactly even about index 0 and about index n − 1. Asserting that
         // symmetry pins the fold without hard-coding a tap table: an
         // off-by-one in either fold breaks it immediately.
