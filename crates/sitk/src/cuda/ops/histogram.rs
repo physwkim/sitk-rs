@@ -444,7 +444,7 @@ fn check(keys: &[u32], values: &[f64], nbins: usize) -> Result<(), CudaError> {
 /// each bin** — deterministic run to run, and bit-identical to the same loop in `f64` on
 /// the host.
 ///
-/// See the [module docs](self) for why that guarantee is the whole point and what it
+/// See the module docs for why that guarantee is the whole point and what it
 /// costs. Errors with [`CudaError::HistogramShape`] on mismatched lengths, an empty
 /// entry list, zero bins, or a key outside `0..nbins`.
 pub fn histogram(keys: &[u32], values: &[f64], nbins: usize) -> Result<Vec<f64>, CudaError> {

@@ -158,7 +158,7 @@ impl Geometry {
 ///
 /// Constructed by [`upload`](Self::upload), consumed and produced by the device
 /// ops, and brought back to the host exactly once, by [`to_host`](Self::to_host).
-/// See the [module docs](self) for why those are the only two crossings.
+/// See the module docs for why those are the only two crossings.
 pub struct DeviceImage {
     buf: DeviceBuffer<f32>,
     geom: Geometry,
@@ -172,7 +172,7 @@ impl DeviceImage {
     /// `img` may be **any scalar pixel type**: a `Float32` image is pushed as it
     /// is, and every other scalar type is pushed in its native width and cast to
     /// `f32` **on the device**, bit-identically to `crate::filters::cast(img,
-    /// Float32)` (see the [module docs](self)). A `UInt16` volume therefore crosses
+    /// Float32)` (see the module docs). A `UInt16` volume therefore crosses
     /// the bus at 2 bytes per voxel, not 4, and is never widened on the host.
     ///
     /// A pixel type with no device path — vector, complex, label — is refused with

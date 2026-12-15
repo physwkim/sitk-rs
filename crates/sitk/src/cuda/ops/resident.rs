@@ -56,7 +56,7 @@ pub const DIM: usize = 3;
 /// and not several maps folded into one: either would be algebraically equal to the
 /// host and differ from it in the last bits, and the last bits of the continuous
 /// index decide `floor`, `is_inside` and `round`, which are branches. See
-/// [`SAMPLER_SRC`] for the argument in full.
+/// `SAMPLER_SRC` for the argument in full.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PointStage {
     /// Row-major `3 × 3`.
